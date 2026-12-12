@@ -1,7 +1,7 @@
 import matplotlib.pyplot as plt
 import pandas as pd
 
-s = pd.read_csv("results/scores.csv")
+s = pd.read_csv("results/regression/scores.csv")
 fig, ax = plt.subplots(figsize=(8, 5.2))
 data = s.query("shots==6144").sort_values("MAE", ascending=False)
 colors = [
@@ -22,4 +22,4 @@ ax.set_title(
 )
 fig.tight_layout()
 for ext in ["pdf", "png"]:
-    fig.savefig("results/comparison." + ext, dpi=300)
+    fig.savefig("results/regression/comparison." + ext, dpi=300)

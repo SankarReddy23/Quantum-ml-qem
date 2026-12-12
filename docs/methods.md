@@ -14,3 +14,17 @@ Each graph topology, including all relabelings and isolated vertices, stays in o
 
 scores.csv reports pooled circuit-level errors. gain_pct is relative MAE reduction versus raw at the same budget. low and high bound a 95% percentile interval for absolute MAE saved from 5,000 paired graph-class bootstrap resamples. These intervals condition on fitted predictions and a single shot seed. They exclude refitting uncertainty and multiple-comparison correction. wins is the fraction strictly better than raw. Equal shot counts exclude training and simulation overhead. No speedup follows from this protocol.
 
+## Secondary classification analysis
+
+For each graph with m edges, a uniform random partition has expected cut m/2. We label the ideal expectation positive when it exceeds m/2. The decision uses the predicted expected cut divided by m, rounded to 12 decimals, with a strict threshold above 0.5. A tie is negative. The label says nothing about whether mitigation improved that particular estimate.
+
+We evaluate the same held-out predictions without fitting a classifier. There are 572 positives and 928 negatives. Accuracy counts all correct decisions. Precision is the fraction of predicted positives that are correct. Recall is the fraction of true positives recovered. F1 is their harmonic mean. The ROC curve varies the threshold on the continuous predicted cut fraction. This score is not a probability.
+
+Readout correction multiplies the deviation from m/2 by a positive factor. This preserves the sign and gives the same binary decisions as the unmitigated estimate. Different readout rates can still change the ranking across circuits and therefore ROC AUC.
+
+## Related work
+
+- Liao et al., [Machine Learning for Practical Quantum Error Mitigation](https://arxiv.org/abs/2309.17368v2).
+- Patil et al., [Machine Learning Approach towards Quantum Error Mitigation for Accurate Molecular Energetics](https://arxiv.org/abs/2504.07077v1).
+
+Their observables and error measures differ from expected cut size. The numerical comparisons here use the same held-out circuits within this project.

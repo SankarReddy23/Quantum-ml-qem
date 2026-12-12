@@ -136,7 +136,7 @@ if __name__ == "__main__":
                     "wins": (e < err).mean(),
                 }
             )
-    predictions.to_csv("results/predictions.csv", index=False)
+    predictions.to_csv("results/regression/predictions.csv", index=False)
     scores = pd.DataFrame(results).sort_values(["shots", "MAE"])
     print(scores.round(5).to_string(index=False))
-    scores.to_csv("results/scores.csv", index=False)
+    scores.to_csv("results/regression/scores.csv", index=False)
