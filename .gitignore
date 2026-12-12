@@ -1,13 +1,9 @@
-# Python
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
 venv/
+.venv/
 .env
-
-# OS
 .DS_Store
 Thumbs.db
-
-# Jupyter / Colab
-*.ipynb_checkpoints
+.ruff_cache/

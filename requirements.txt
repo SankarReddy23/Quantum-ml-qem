@@ -1,11 +1,8 @@
-numpy
-pandas
-scikit-learn
-networkx
-matplotlib
-
-# Optional, for later extensions:
-# lightgbm
-# catboost
-# torch
-# torch-geometric
+qiskit==2.6.3
+qiskit-aer==0.18.4
+numpy==2.3.5
+pandas==2.2.3
+scikit-learn==1.8.0
+scipy==1.17.0
+networkx==3.7
+matplotlib==3.10.8
