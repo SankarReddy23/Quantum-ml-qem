@@ -3,15 +3,15 @@ import json
 
 import numpy as np
 import pandas as pd
-from sklearn.metrics import mean_absolute_error
+from sklearn.metrics import mean_absolute_error, roc_auc_score
 
 from evaluate import graph_classes
 from recover import d, recover
 from simulate import graphs, simulate
 
 c = pd.read_csv("data/aer/circuits.csv")
-p = pd.read_csv("results/predictions.csv")
-s = pd.read_csv("results/scores.csv")
+p = pd.read_csv("results/regression/predictions.csv")
+s = pd.read_csv("results/regression/scores.csv")
 assert len(c) == len(p) == 1500 and len(s) == 21
 assert np.array_equal(c.circuit_id, np.arange(1500)) and np.array_equal(
     c.circuit_id, p.circuit_id
@@ -65,7 +65,28 @@ for row in s.itertuples():
     raw_mae = abs(p["Raw" + str(row.shots)] - c.ideal).mean()
     assert np.isclose(row.RMSE, np.sqrt((error**2).mean()))
     assert np.isclose(row.gain_pct, 100 * (1 - row.MAE / raw_mae))
-ext = pd.read_csv("results/extension_predictions.csv")
-assert np.array_equal(ext.circuit_id, c.circuit_id)
-assert np.array_equal(ext.fold, p.fold)
-print("Exploratory MAE", mean_absolute_error(c.ideal, ext.Centered6144))
+
+# Check classification independently against the held-out regression predictions.
+metrics = pd.read_csv("results/classification/metrics.csv")
+assert len(metrics) == len(s) and not metrics.duplicated(["shots", "model"]).any()
+truth = c.ideal / c.n_edges > 0.5
+assert truth.sum() == 572
+for row in metrics.itertuples():
+    score = (p[row.model + str(row.shots)] / c.n_edges).round(12)
+    pred = score > 0.5
+    tn, fp, fn, tp = [
+        int((a & b).sum())
+        for a, b in [(~truth, ~pred), (~truth, pred), (truth, ~pred), (truth, pred)]
+    ]
+    assert (tn, fp, fn, tp) == (row.TN, row.FP, row.FN, row.TP)
+    expected = [
+        (tn + tp) / len(c),
+        tp / (tp + fp),
+        tp / (tp + fn),
+        2 * tp / (2 * tp + fp + fn),
+        roc_auc_score(truth, score),
+    ]
+    np.testing.assert_allclose(
+        expected, [row.accuracy, row.precision, row.recall, row.F1, row.AUC]
+    )
+print("Verified confusion matrices and classification metrics at both shot budgets.")
