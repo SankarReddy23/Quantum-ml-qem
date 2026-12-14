@@ -22,9 +22,20 @@ We evaluate the same held-out predictions without fitting a classifier. There ar
 
 Readout correction multiplies the deviation from m/2 by a positive factor. This preserves the sign and gives the same binary decisions as the unmitigated estimate. Different readout rates can still change the ranking across circuits and therefore ROC AUC.
 
+## Conference paper checks
+
+The [original training script](https://github.com/SankarReddy23/Quantum-ml-qem/blob/58276d67877681a0eb90b667953a034441cf4627/src/run_models.py) already specified SVR C = 10, ε = 0.05 and MLP layers of 64 and 32 units. The benchmark reused these settings with RBF gamma set to scale. The original selection process is undocumented. The inner folds train the stack. They do not perform a hyperparameter search. The pooled ranking compares eight models on the same folds, so independent validation is needed after selecting a model.
+
+[Paper checks](../src/paper_checks.py) compare each pair of graph instances for exact isomorphism, including isolated vertices. For Table IX, each of 5,000 draws samples 93 topology groups with replacement (seed 2026). Each selected group contributes all its circuits once per occurrence. The same draw applies to every method. Accuracy and F1 are recomputed from pooled counts. The 2.5th and 97.5th percentiles bound each raw-minus-method difference in percentage points. The eight-qubit analysis separately resamples its 25 groups. These pointwise intervals condition on saved predictions and omit retraining and model selection uncertainty.
+
+The primary results retain unconstrained predictions. The sensitivity analysis clips each estimate to [0, m] and compares MAE rankings. Better, tied and worse use the original absolute errors at full precision. Noise profiles contain different circuits, so differences between profiles cannot isolate the effect of noise.
+
+For a normalized k-qubit state, Aer applies (1 − λ)ρ + λI/2ᵏ. The [channel test](../src/channel_check.py) checks this expression on one- and two-qubit states at all three scales of profile E.
+
 ## Related work
 
-- Liao et al., [Machine Learning for Practical Quantum Error Mitigation](https://arxiv.org/abs/2309.17368v2).
+- H. Liao et al., [Machine learning for practical quantum error mitigation](https://doi.org/10.1038/s42256-024-00927-2), *Nature Machine Intelligence*, 6(12), 1478–1486, Dec. 2024.
+- R. Shaydulin and A. Galda, [Error mitigation for deep quantum optimization circuits by leveraging problem symmetries](https://doi.org/10.1109/QCE52317.2021.00046), *IEEE QCE*, 291–300, Oct. 2021.
 - Patil et al., [Machine Learning Approach towards Quantum Error Mitigation for Accurate Molecular Energetics](https://arxiv.org/abs/2504.07077v1).
 
-Their observables and error measures differ from expected cut size. The numerical comparisons here use the same held-out circuits within this project.
+The numerical comparisons here use the same held-out circuits within this project.

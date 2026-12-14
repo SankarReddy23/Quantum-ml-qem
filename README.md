@@ -2,7 +2,7 @@
 
 How accurately can a classical model estimate the expected cut of a graph it has never seen? This study evaluates eight regressors on **1,500 Qiskit Aer simulations** of the Quantum Approximate Optimization Algorithm (QAOA). All circuits use fixed angles and synthetic noise. No physical quantum processor was used.
 
-[Notebook](QAOA_Aer.ipynb) · [Methods](docs/methods.md) · [All results](results/README.md) · [File guide and setup](docs/reproduce.md)
+[Six-page conference draft](paper/QAOA_Corrected.pdf) · [Editable Word draft](paper/QAOA_Corrected.docx) · [Notebook](QAOA_Aer.ipynb) · [Methods](docs/methods.md) · [All results](results/README.md) · [File guide and setup](docs/reproduce.md)
 
 ## Two questions, two different outcomes
 
@@ -12,11 +12,15 @@ How accurately can a classical model estimate the expected cut of a graph it has
 
 | Method | MAE ↓ | RMSE ↓ | Accuracy ↑ | ROC AUC ↑ |
 |---|---:|---:|---:|---:|
-| Unmitigated | 0.22849 | 0.37617 | 94.73% | 0.9900 |
-| Readout correction | 0.17031 | 0.29766 | 94.73% | 0.9898 |
-| Linear ZNE | 0.16119 | 0.27998 | 92.53% | 0.9821 |
-| SVR | **0.11189** | 0.19387 | 91.47% | 0.9691 |
-| Stacked SVR + MLP | 0.11407 | **0.19224** | 91.07% | 0.9699 |
+| Unmitigated | 0.22849 | 0.37617 | 94.73% | 99.002% |
+| Readout correction | 0.17031 | 0.29766 | 94.73% | 98.978% |
+| Linear ZNE | 0.16119 | 0.27998 | 92.53% | 98.207% |
+| SVR | **0.11189** | 0.19387 | 91.47% | 96.913% |
+| Stacked SVR + MLP | 0.11407 | **0.19224** | 91.07% | 96.991% |
+
+The pooled ranking changes at eight qubits. ZNE achieved **0.18084 MAE** and SVR **0.18316**. The paired 95% interval for SVR minus ZNE includes zero, so the data do not establish a clear advantage at this size.
+
+Raw sampling made 79 screening errors and SVR made 128. The accuracy difference was **3.27 percentage points** in favor of raw sampling (95% topology bootstrap interval 1.83–4.75). [See the sensitivity checks and fold counts](results/README.md#paper-checks).
 
 ![Mean absolute error in expected cut size for eight regressors and three baselines](results/regression/comparison.png)
 

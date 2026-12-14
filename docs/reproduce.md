@@ -17,6 +17,8 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 
 | Goal | Command |
 |---|---|
+| Recompute topology counts, screening intervals, clipping and eight-qubit comparisons | `python src/paper_checks.py` |
+| Check the depolarizing channel in Eq. (4) against Qiskit Aer | `python src/channel_check.py` |
 | Check the saved experiment, including three Aer replays | `python src/verify.py` |
 | Generate all classification plots and CSVs from saved predictions | `python src/classify.py` |
 | Explore a single circuit interactively | Open [QAOA_Aer.ipynb](../QAOA_Aer.ipynb) at the repository root |
@@ -34,6 +36,8 @@ python src/evaluate.py
 python src/figure.py
 python src/classify.py
 python src/verify.py
+python src/paper_checks.py
+python src/channel_check.py
 ```
 
 | File | Purpose |
@@ -47,6 +51,8 @@ python src/verify.py
 | [classify.py](../src/classify.py) | Use held-out estimates to calculate [classification results](../results/classification) and plots |
 | [verify.py](../src/verify.py) | Check the saved outputs against their inputs |
 | [requirements.txt](../requirements.txt) | Pin the scientific Python and Qiskit package versions |
+
+The paper checks write [topology counts](../results/paper/topologies.csv) and [sensitivity results](../results/paper/sensitivity.csv). Depth errors and the eight-qubit comparison print to the console. Run without Python optimization so all assertions execute. The channel check prints the largest absolute matrix difference for each of six tests and fails above 10⁻¹².
 
 ## Earlier experiments
 
